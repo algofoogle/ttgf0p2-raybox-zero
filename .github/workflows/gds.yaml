@@ -7,24 +7,82 @@ on:
 jobs:
   gds:
     runs-on: ubuntu-24.04
+    env:
+      # Used by action-log-monitor as a signal of when 'Build GDS' is done:
+      ALM_DONE: .alm-${{ github.run_id }}-${{ github.run_attempt }}.done
+
     steps:
       - name: checkout repo
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      # ======= LIBRELANE LOG MONITORING SETUP =======
+
+      # This step runs in the background to monitor and generate periodic summaries
+      # of the flow.log file that is gets high-level updates during the LibreLane
+      # flow in the 'Build GDS' step.
+      - name: LibreLane overview
+        id: librelane_overview
+        uses: algofoogle/action-log-monitor@v0p5
+        background: true
+        continue-on-error: true
+        with:
+          config-file: '@alm/templates/tiny-tapeout-overview.yml'
+          stop-file: ${{ env.ALM_DONE }}
+          summary-timezone: Australia/Adelaide
+
+      # Similar to 'Librelane overview' above, this tries to track all the
+      # different subprocess log files from the LibreLane flow and give a
+      # live summary of them, in hopefully a way that is much more condensed
+      # than the full 'Build GDS' job's log output:
+      - name: LibreLane detailed tool progress
+        id: librelane_tools
+        uses: algofoogle/action-log-monitor@v0p5
+        background: true
+        continue-on-error: true
+        with:
+          config-file: '@alm/templates/tiny-tapeout-tools.yml'
+          stop-file: ${{ env.ALM_DONE }}
+          summary-timezone: Australia/Adelaide
+
+      # This just gives a summary of which step LL is up to and how long
+      # it's been doing it (and how many lines it has racked up in its log)
+      - name: LibreLane step summary
+        id: librelane_steps
+        uses: algofoogle/action-log-monitor@v0p5
+        background: true
+        continue-on-error: true
+        with:
+          config-file: '@alm/templates/tiny-tapeout-steps.yml'
+          stop-file: ${{ env.ALM_DONE }}
+          summary-timezone: Australia/Adelaide
+
+      # ======= MAIN HARDENING STEP =======
+
       - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttgf0p2
+        uses: TinyTapeout/tt-gds-action@ttboat26a
         with:
           pdk: gf180mcuD
-          librelane-version: 3.0.0.dev45
+          # librelane-version: 3.0.0.dev45
+
+      # ======= LIBRELANE LOG MONITORING TEARDOWN =======
+
+      # Signals action-log-monitor background steps that they can stop now:
+      - name: Signal end of hardening
+        if: ${{ !cancelled() }}
+        run: touch -- "$ALM_DONE"
+
+      # Waits for action-log-monitor background steps to get their final updates and exit:
+      - name: Wait for final log snapshots
+        wait: [librelane_overview, librelane_tools, librelane_steps]
 
   precheck:
     needs: gds
     runs-on: ubuntu-24.04
     steps:
       - name: Run Tiny Tapeout Precheck
-        uses: TinyTapeout/tt-gds-action/precheck@ttgf0p2
+        uses: TinyTapeout/tt-gds-action/precheck@ttboat26a
 
   gl_test:
     needs: gds
@@ -36,7 +94,7 @@ jobs:
           submodules: recursive
 
       - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttgf0p2
+        uses: TinyTapeout/tt-gds-action/gl_test@ttboat26a
         env:
           FRAMES: 2 # For now, limit the test to just 2 frames, so it's much faster.
 
@@ -47,4 +105,4 @@ jobs:
       pages: write      # to deploy to Pages
       id-token: write   # to verify the deployment originates from an appropriate source
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttgf0p2
+      - uses: TinyTapeout/tt-gds-action/viewer@ttboat26a

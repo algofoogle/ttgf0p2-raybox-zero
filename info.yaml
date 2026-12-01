@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "raybox-zero TTGF0p2 edition"
+  title:        "raybox-zero TTGF0p2/TTBOAT26a edition"
   author:       "algofoogle (Anton Maurovic)"
   discord:      "algofoogle"
-  description:  "TTGF0p2 v1.8-dev submission of 'simple VGA ray caster game demo' from TT07/TTCAD25a"
+  description:  "TTGF0p2/TTBOAT26a v1.8-dev submission of 'simple VGA ray caster game demo' from TT07/TTCAD25a"
   language:     "Verilog"
   clock_hz:     25_175_000  # Clock frequency in Hz (or 0 if not applicable)
 

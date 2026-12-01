@@ -61,7 +61,7 @@ jobs:
       # ======= MAIN HARDENING STEP =======
 
       - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttboat26a
+        uses: TinyTapeout/tt-gds-action@ttboat26
         with:
           pdk: gf180mcuD
           # librelane-version: 3.0.0.dev45
@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Run Tiny Tapeout Precheck
-        uses: TinyTapeout/tt-gds-action/precheck@ttboat26a
+        uses: TinyTapeout/tt-gds-action/precheck@ttboat26
 
   gl_test:
     needs: gds
@@ -94,7 +94,7 @@ jobs:
           submodules: recursive
 
       - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttboat26a
+        uses: TinyTapeout/tt-gds-action/gl_test@ttboat26
         env:
           FRAMES: 2 # For now, limit the test to just 2 frames, so it's much faster.
 
@@ -105,4 +105,4 @@ jobs:
       pages: write      # to deploy to Pages
       id-token: write   # to verify the deployment originates from an appropriate source
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttboat26a
+      - uses: TinyTapeout/tt-gds-action/viewer@ttboat26

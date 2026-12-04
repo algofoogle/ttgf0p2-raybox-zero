@@ -34,9 +34,10 @@ else
     mkdir -p "$TTTOOLS/pdk"
     export PDK_ROOT=$TTTOOLS/pdk
     export PDK=gf180mcuD
-    # export OPENLANE_IMAGE_OVERRIDE=ghcr.io/tinytapeout/openlane2:ihp-v3.0.0.dev23
-    # export TT_ARGS=--ihp
-    export LIBRELANE_TAG=2.4.2
+    # Originally ttgf0p2 used LL 2.4.2 but was replaced with 3.0.0.dev45 in the GHA. This was for antenna fix, per:
+    # https://docs.google.com/document/d/1jBEVIaJ-aHHCHdi0UkywBGI12t8xboSS9dc_S54TwE8/edit?tab=t.0#heading=h.vrg10cauvnkj
+    #export LIBRELANE_TAG=2.4.2 
+    export LIBRELANE_TAG=3.0.0.dev45
 
     # Mangling of https://github.com/TinyTapeout/tt-gds-action/blob/ac4c7934481e7c5fb9afa202a72a14025e78e13f/action.yml#L122
     export LINTER_LOG_BASE="runs/wokwi/*-verilator-lint/verilator-lint.log"
@@ -47,6 +48,9 @@ else
         echo "NOTE: Venv $VENV_CMD doesn't exist; creating it..."
         $TTPYTHON -m venv --prompt "$TTPROMPT" "$VENV_DIR"
         echo "DONE."
+        echo "Now you probably want to do:"
+        echo "  pip install -r tt/requirements.txt"
+        echo '  pip install librelane==$LIBRELANE_TAG'
     fi
     echo "Activating VENV..."
     source "$VENV_CMD"

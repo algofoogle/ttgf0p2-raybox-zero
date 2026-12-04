@@ -3,7 +3,8 @@
 *.vcd
 *.fst
 *.fst.hier
-runs
+runs/*
+!runs/timing_scorecard.py
 tt_submission
 src/user_config.json
 src/config_merged.json

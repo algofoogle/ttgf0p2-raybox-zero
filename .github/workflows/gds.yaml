@@ -111,6 +111,8 @@ jobs:
           cd test
           mkdir frames_out/png
           cd frames_out
+          ls -l | head -5
+          ls -l | tail -5
           ../animate.sh png && cd png && tar czf ../frames-gl.tgz *.png
 
       - name: Convert output frames from PPMs to animated GIF

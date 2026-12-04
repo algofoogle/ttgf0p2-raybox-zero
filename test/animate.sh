@@ -13,11 +13,11 @@ EOH
 exit 1
 fi
 
-FRAME_NAME_BASE=frame
+FRAME_NAME_BASE=rbz_basic_frame
 
 # H.264 file
 function write_h264() {
-    ffmpeg -framerate 60 -i frames_out/$FRAME_NAME_BASE-%03d.ppm -c:v libx264 -r 60 "$1"
+    ffmpeg -framerate 60 -i frames_out/$FRAME_NAME_BASE-%04d.ppm -c:v libx264 -r 60 "$1"
 }
 
 #NOTE: Call this from within the frames_out dir, like this:
@@ -28,7 +28,7 @@ function write_animated_gif() {
     echo "GIF delay is $DELAY unit(s)"
     convert \
         -monitor \
-        -delay $DELAY $FRAME_NAME_BASE-???.ppm \
+        -delay $DELAY $FRAME_NAME_BASE-????.ppm \
         +antialias -font Ubuntu-Mono -fill white -pointsize 18 -gravity South -annotate 0 '%f' \
         "$1"
 }
@@ -60,7 +60,7 @@ case "$1" in
     *)
         # Convert PPM sequence to PNG sequence in $1 dir:
         # pushd frames_out
-        for f in $FRAME_NAME_BASE-???.ppm; do
+        for f in $FRAME_NAME_BASE-????.ppm; do
             echo $f
             convert $f "$1"/$f.png
         done

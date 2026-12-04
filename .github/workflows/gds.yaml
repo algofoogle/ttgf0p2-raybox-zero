@@ -65,7 +65,7 @@ jobs:
         with:
           pdk: gf180mcuD
           # librelane-version: 3.0.0.dev45
-          librelane-version: 3.0.7
+          librelane-version: 3.0.12
 
       # ======= LIBRELANE LOG MONITORING TEARDOWN =======
 

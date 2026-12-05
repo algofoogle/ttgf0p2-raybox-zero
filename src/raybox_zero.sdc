@@ -85,7 +85,8 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
 #ANTON: This is an attemp to ignore all timing paths that pass through the reciprocal combo block
 # inside rcp_fsm. We assume its outputs are always valid when used.
 # set_false_path -through rbzero.wall_tracer.rcp_fsm.*
-set_false_path -through rbzero.wall_tracer.rcp_fsm.operand*
+# (Not with src/serial_mul: the reciprocal is sequential there, so its paths are ordinary one-clock paths.)
+# set_false_path -through rbzero.wall_tracer.rcp_fsm.operand*
 # set_false_path -through rbzero.wall_tracer.rcp_fsm.abs # <= not used; optimised out.
 # #ANTON: This specifies that we don't care about timing on these external signals that typically don't change:
 # set_false_path -from [get_ports {ui_in[3]}]

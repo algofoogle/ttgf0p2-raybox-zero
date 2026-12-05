@@ -16,12 +16,12 @@ PROJECT_SOURCES = \
 	raybox-zero/src/rtl/map_overlay.v			\
 	raybox-zero/src/rtl/map_rom.v				\
 	raybox-zero/src/rtl/pov.v					\
-	raybox-zero/src/rtl/reciprocal.v			\
+	serial_mul/reciprocal.v						\
 	raybox-zero/src/rtl/row_render.v			\
 	raybox-zero/src/rtl/spi_registers.v			\
 	raybox-zero/src/rtl/vga_mux.v				\
 	raybox-zero/src/rtl/vga_sync.v				\
-	raybox-zero/src/rtl/wall_tracer.v			\
+	serial_mul/wall_tracer.v					\
 	raybox-zero/src/rtl/rbzero.v				\
 	raybox-zero/src/rtl/top_raybox_zero_fsm.v	\
 	project.v

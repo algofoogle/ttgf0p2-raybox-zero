@@ -42,6 +42,7 @@ For GitHub Actions, add this to the existing Tiny Tapeout **GL test** step:
 ```yaml
 env:
   PATCH_GF180_RESET_X: '1'
+  FRAMES: 3 # Optional; without it the test has 18 frames.
 ```
 
 Tiny Tapeout copies the original netlist before invoking Make. With the

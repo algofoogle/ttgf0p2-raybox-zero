@@ -63,6 +63,40 @@ HELP
 
 fail() { printf 'tmuxgrid: %s\n' "$*" >&2; exit 2; }
 
+cat <<EOH
+I'm about to create a grid of shell windows in tmux.
+
+Before doing this, you should maximise your terminal and shrink its font
+a few points else you'll probably get columns instead of a grid.
+
+To navigate between tmux windows, use CTRL+B and then arrow keys.
+Note that CTRL+B times out after a couple of seconds.
+
+You can access other tmux commands by doing CTRL+B and then typing, say:
+  :kill<TAB>
+That is, the colon goes into command mode, you can start typing a command,
+and press the TAB key to see auto-complete options.
+
+NOTE: Closing the whole terminal window without properly shutting down
+tmux will probably leave tmux running in the background. To exit tmux,
+you can do:
+  :kill-session
+...and to kill off individual panes, you can do:
+  :killp
+
+To detach the whole tmux session (leaving all panes running still in
+background), do CTRL+B then press d
+
+To list tmux sessions do: tmux ls
+
+To reattach to a tmux session, do the following, optionally with: -t <SessionName>
+tmux attach
+
+***RECOMMENDED: Copy these instructions for your reference while tmux is foregrounded***
+
+EOH
+read -r -p "Press ENTER when you're ready to continue, or otherwise CTRL+C..." || true
+
 layout=tiled
 expected=
 session=harden-$$

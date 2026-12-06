@@ -39,7 +39,6 @@ COMPILE_ARGS		+= -DCOCOTB_RTL_SIM
 else
 
 # Gate level simulation:
-SIM_BUILD				= sim_build/gl
 COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DFUNCTIONAL
 COMPILE_ARGS    += -DUSE_POWER_PINS
@@ -48,8 +47,16 @@ COMPILE_ARGS    += -DUNIT_DELAY=\#1
 VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v
 VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/gf180mcu_fd_sc_mcu7t5v0.v
 
-# this gets copied in by the GDS action workflow
-VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
+# Tiny Tapeout copies the original netlist here before running Make.
+GL_ORIGINAL_NETLIST := $(CURDIR)/gate_level_netlist.v
+ifeq ($(PATCH_GF180_RESET_X),1)
+SIM_BUILD = sim_build/gl-reset-x
+GL_TEST_NETLIST = $(abspath $(SIM_BUILD))/gate_level_netlist.v
+else
+SIM_BUILD = sim_build/gl
+GL_TEST_NETLIST = $(GL_ORIGINAL_NETLIST)
+endif
+VERILOG_SOURCES += $(GL_TEST_NETLIST)
 
 endif
 
@@ -77,3 +84,18 @@ animate:
 
 wave:
 	gtkwave tb.vcd tb.gtkw
+
+
+# Generate a separate simulation netlist before cocotb compiles its sources.
+ifeq ($(GATES),yes)
+ifeq ($(PATCH_GF180_RESET_X),1)
+$(GL_TEST_NETLIST): $(GL_ORIGINAL_NETLIST) ../scripts/gf180_reset_x.py
+	@set -eu; \
+	  mkdir -p "$(@D)"; \
+	  tmp=$$(mktemp -d "$(@D)/.reset-x.XXXXXX"); \
+	  trap 'rm -rf -- "$$tmp"' EXIT; \
+	  python3 ../scripts/gf180_reset_x.py "$<" \
+	    --patch "$$tmp/gate_level_netlist.v" --diff; \
+	  mv -- "$$tmp/gate_level_netlist.v" "$@"
+endif
+endif

@@ -95,8 +95,9 @@ jobs:
 
       - name: GL test
         uses: TinyTapeout/tt-gds-action/gl_test@ttboat26
-        # env:
-        #   # FRAMES: 2 # For now, limit the test to just 2 frames, so it's much faster.
+        env:
+          FRAMES: 3 # For now, limit the test to just 3 frames, so it's much faster.
+          PATCH_GF180_RESET_X: '1' # Patch netlist (for GL sim only) to avoid 'reconvergent X-pessimism'; see test/Makefile & test/README.md
 
       - name: Install ImageMagick
         shell: bash
